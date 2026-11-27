@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h2>To-Do List</h2>
+
+        <!-- Add Task Form -->
+        <form method="POST" class="input-group">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Add a new task..." required>
+            <button type="submit" name="add_task" class="btn-add">+</button>
+        </form>
+
+        <!-- Task List -->
+        <ul class="task-list">
+            {% for todo in todos %}
+            <li class="task-item">
+                <!-- Task Text -->
+                <span id="text-{{ todo.id }}" class="task-text">{{ todo.title }}</span>
+
+                <!-- Hidden Edit Form -->
+                <form method="POST" id="edit-form-{{ todo.id }}" class="edit-form" style="display: none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="task_id" value="{{ todo.id }}">
+                    <input type="text" name="new_title" value="{{ todo.title }}" required>
+                    <button type="submit" name="edit_task" class="btn-save">✓</button>
+                </form>
+
+                <!-- Action Buttons -->
+                <div class="actions" id="actions-{{ todo.id }}">
+                    <button type="button" class="btn-edit" onclick="enableEdit('{{ todo.id }}')">✏️</button>
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="task_id" value="{{ todo.id }}">
+                        <button type="submit" name="delete_task" class="btn-delete">🗑️</button>
+                    </form>
+                </div>
+            </li>
+            {% empty %}
+            <li class="empty-msg">No tasks yet</li>
+            {% endfor %}
+        </ul>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span>You have {{ task_count }} pending task{{ task_count|pluralize }}</span>
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit" name="clear_all" class="btn-clear">Clear All</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function enableEdit(id) {
+            document.getElementById('text-' + id).style.display = 'none';
+            document.getElementById('actions-' + id).style.display = 'none';
+            document.getElementById('edit-form-' + id).style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
